@@ -34,7 +34,7 @@ jobs:
           for i in $(seq 0 279); do
             if [ $((i % 10)) -eq 0 ] && { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; }; then
               (
-                python watch.py && python make_app.py || exit 0
+                python tools/check_legal.py && python watch.py && python make_app.py || exit 0
                 rm -rf site && mkdir site && cp app.html site/index.html && cp manifest.json icon.png icon-192.png apple-touch-icon.png site/ && touch site/.nojekyll
                 (cd site && git init -q -b gh-pages && git add -A && git commit -qm "화면" && git push -qf "$REPO" gh-pages) || true
               ) &

@@ -8,6 +8,7 @@ ecos.json
 livedir/
 site/
 .kis.json
+firebase_key.txt
 __pycache__/
 _patch_*.py
 플랜.html

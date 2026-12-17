@@ -136,7 +136,9 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&'
 const by=Object.fromEntries(D.items.map(i=>[i.k,i]));
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('hr_'+k));localStorage.setItem('hr_'+k,JSON.stringify(v));if(!NOSYNC.includes(k))schedPush();}catch(e){return null;}};
 // 로그인·동기화: Google(Firebase Auth) → Firestore users/{uid} 에 hr_ 설정 한 덩어리(s)와 저장 시각(t)
-const FB={apiKey:"AIzaSyBu1F5kiRkeFpnq9dAxzuNFbjerhx81kig",authDomain:"hyman-radar.firebaseapp.com",projectId:"hyman-radar",appId:"1:265552529342:web:f7b1f2d1f37fc02a671bef"};
+// apiKey 는 저장소에 두지 않습니다. 빌드할 때 make_app.py 가 자리표시자를 채웁니다(FB_API_KEY 환경변수 또는 firebase_key.txt).
+// 값이 없으면 로그인만 꺼지고 나머지 화면은 그대로 동작합니다.
+const FB={apiKey:"__FB_API_KEY__",authDomain:"hyman-radar.firebaseapp.com",projectId:"hyman-radar",appId:"1:265552529342:web:f7b1f2d1f37fc02a671bef"};
 const FBV='https://www.gstatic.com/firebasejs/11.10.0/',NOSYNC=['user','tab','synct','signed'];
 let AU=null,ME=null,pushT=0,watching=false;
 async function fbAuth(){if(!AU){const[{initializeApp},A]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js')]);AU={A,auth:A.getAuth(initializeApp(FB))};}return AU;}
@@ -151,7 +153,7 @@ async function pull(){if(!ME)return;try{const r=await fsReq('GET');if(r.status==
   else if(t<lt)pushNow();}catch(e){}}
 async function watchAuth(){if(watching)return;watching=true;const{A,auth}=await fbAuth();
   A.onAuthStateChanged(auth,u=>{ME=u;localStorage.setItem('hr_signed',u?'1':'');if(u){$('#login').hidden=true;if(ls('user')===null)localStorage.setItem('hr_user','"g"');pull();}paintMe();});}
-async function gLogin(){try{await watchAuth();const{A,auth}=AU,p=new A.GoogleAuthProvider();
+async function gLogin(){if(!FB.apiKey)return toast('로그인 준비 중이에요. 지금은 로그인 없이 다 쓸 수 있어요');try{await watchAuth();const{A,auth}=AU,p=new A.GoogleAuthProvider();
   try{await A.signInWithPopup(auth,p);toast('로그인했어요. 설정이 기기끼리 맞춰져요');}
   catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return A.signInWithRedirect(auth,p);
     if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')throw e;}}
@@ -348,6 +350,6 @@ async function pollLive(){if(document.hidden)return;for(let k=1;k<=6;k++){try{co
 async function pollUpbit(){if(document.hidden)return;try{const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-BTC',{cache:'no-store'});if(!r.ok)return;const x=(await r.json())[0];
   if(applyQ('upbit:KRW-BTC',x.trade_price,x.prev_closing_price))paint();}catch(e){}}
 pollLive();pollUpbit();setInterval(pollLive,60000);setInterval(pollUpbit,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollLive();pollUpbit();}});if(ls('user')===null)$('#login').hidden=false;
-if(localStorage.getItem('hr_signed')==='1')watchAuth().catch(()=>{});
+if(FB.apiKey&&localStorage.getItem('hr_signed')==='1')watchAuth().catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 </script>

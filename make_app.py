@@ -2,7 +2,7 @@
 같은 폴더 watch.py(베타 복사본)로 먼저 index.html 을 빌드한 뒤: python -X utf8 make_app.py
 하이먼 칸 그림·숫자·근거는 index.html 에서 가져오고, 차트 탭 선은 주봉 2년을 새로 받는다.
 출시 기념으로 구독 기능(종목 추가·근거 보기)을 모두 무료로 열어 둠. 자동 갱신은 .github/workflows/update.yml."""
-import html, json, re, sys, urllib.request
+import html, json, os, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 KST = timezone(timedelta(hours=9))
@@ -117,7 +117,21 @@ DATA = dict(items=items, stages=STAGES, groups={g: c for g, (c, _) in GROUP.item
             defaults=dict(chart=["코스피"], bar=["코스피"], ha=["코스피"]),
             built=datetime.now(KST).strftime("%Y-%m-%d %H:%M"))
 
+KEY_FILE = "firebase_key.txt"  # 로컬 빌드용. 저장소에 올리지 않음(.gitignore). CI 는 FB_API_KEY 환경변수/저장소 시크릿으로 받음
+
+def fb_api_key():
+    """Firebase 웹 apiKey. FB_API_KEY 환경변수 → firebase_key.txt 순서. 없으면 빈 값(로그인만 꺼짐)."""
+    k = (os.environ.get("FB_API_KEY") or os.environ.get("FIREBASE_API_KEY") or "").strip()
+    if not k and os.path.exists(KEY_FILE):
+        k = open(KEY_FILE, encoding="utf-8").read().strip()
+    return k
+
+
 page = open("app_template.html", encoding="utf-8").read()
 page = page.replace("__DATA__", json.dumps(DATA, ensure_ascii=False).replace("</", "<\\/"))
+key = fb_api_key()
+page = page.replace("__FB_API_KEY__", key)
+if not key:
+    print("경고: FB_API_KEY 가 없어 로그인을 끈 채로 빌드합니다. GitHub 저장소 시크릿 FB_API_KEY 또는 firebase_key.txt 를 넣어 주세요.")
 open("app.html", "w", encoding="utf-8").write(page)
-print("app.html", len(page))
+print("app.html", len(page), "(login" + (" on" if key else " off") + ")")

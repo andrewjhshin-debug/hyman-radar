@@ -116,8 +116,17 @@ KIS = "https://openapi.koreainvestment.com:9443"
 KIS_FILE = ROOT / ".kis.json"
 
 
+def load_json(p) -> dict:
+    """저장 파일 읽기. 없거나, 쓰는 도중 끊겨 깨졌으면 빈 값으로 새로 시작."""
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except ValueError:
+        print("  저장 파일 깨짐 → 새로 시작:", p.name)
+        return {}
+
+
 def kis_state() -> dict:
-    return json.loads(KIS_FILE.read_text(encoding="utf-8")) if KIS_FILE.exists() else {}
+    return load_json(KIS_FILE)
 
 
 def kis_headers(tr_id: str) -> dict | None:
@@ -149,8 +158,9 @@ def day_quote(sym: str) -> tuple[float, float] | None:
         last = float(out.get("last") or 0)
         if last > 0:
             st = kis_state()
-            st.setdefault("ex", {})[sym] = ex
-            KIS_FILE.write_text(json.dumps(st), encoding="utf-8")
+            if st.get("ex", {}).get(sym) != ex:  # 바뀔 때만 씀(여럿이 동시에 쓰면 읽는 쪽이 깨진 파일을 봄)
+                st.setdefault("ex", {})[sym] = ex
+                KIS_FILE.write_text(json.dumps(st), encoding="utf-8")
             return last, float(out.get("base") or 0)
     return None
 
@@ -256,7 +266,7 @@ def quote(sym: str) -> tuple[float, float]:
             print("  한투 주간거래 실패:", sym, type(e).__name__)  # 키·토큰이 로그에 찍히지 않게 종류만
     if not sym.startswith("^") and "=" not in sym and "." not in sym:  # 미국 개별 종목·ETF
         last_t = (d.get("timestamp") or [0])[-1]
-        if time.time() - last_t > 600:  # 야후 1분봉이 10분 넘게 멈춤(프리장 첫 시간 등) → 나스닥 마지막 체결로
+        if time.time() - last_t > 600 and not os.environ.get("GITHUB_ACTIONS"):  # 야후 1분봉이 10분 넘게 멈춤(프리장 첫 시간 등) → 나스닥 마지막 체결로
             try:
                 nq = nasdaq_quote(sym, m.get("gmtoffset", -18000))
                 if nq and nq[2] > last_t:
@@ -498,7 +508,7 @@ ADJ = [(.50, 14), (.66, 16), (.80, 30), (.90, 36)]
 ADJ3 = [(.85, 11), (.90, 14), (.95, 30)]
 # 사용자가 준 애널·분석으로 종목별 덮어쓰기: 심볼 → (하락폭, 고점부터 개월)
 ADJ_OVR = {"^KS11": (.52, 12)}  # 수동 덮어쓰기(애널 자료 등). 키움 Post BlueWave 의 역대 하락장 표(중간 -54%)만 차용, 기간은 08년형 12개월
-ADJ_WHY = {"^KS11": "수동: 역대 코스피 하락장 7건 중간 -54%, 08년형 12개월"}
+ADJ_WHY = {"^KS11": "직접 정한 값이에요. 역대 코스피 하락장 7번의 가운데 하락폭(-54%)과, 2008년처럼 바닥까지 12개월 걸린 경우를 기준으로 했어요."}
 # ── 조정치 엔진 v3 (조정치_엔진.md 참고) ──────────────────────────────────────────
 # 과거 하락 5,079건(366종목·지수, 주봉: 36개월 신고가 뒤 -10% 넘게 빠진 사례) 가운데 지금과 닮은 사례를 닮을수록 무겁게 쳐서
 # "그 사례들은 같은 시점에서 자기 최저보다 얼마나 더 빠졌나(이미 바닥이었으면 0)"와 "바닥까지 몇 주 더 걸렸나"의 분포를 만든다.
@@ -856,13 +866,13 @@ def minsky_html() -> str:
     spans = {}  # 종목별 곡선 구간(ts, te, 주 수) → 레버를 본주 시간축에 얹을 때
     zd, sx = None, ""  # sx: 모델 크게 보기에서 겹쳐 볼 SOXL 선(모델 좌표)
     xcache_p = ROOT / "ha_extra_cache.json"
-    xcache = json.loads(xcache_p.read_text(encoding="utf-8")) if xcache_p.exists() else {}
+    xcache = load_json(xcache_p)
     adjb = {}  # 본주 조정치(지금 대비 비율, 날짜) → 레버리지는 이걸 2배로
     alog_p = ROOT / "adj_log.json"
-    alog = json.loads(alog_p.read_text(encoding="utf-8")) if alog_p.exists() else {}
+    alog = load_json(alog_p)
 
     raw_p = ROOT / "adj_raw.json"  # 빌드마다 새로 계산한 값(이틀치) → 손떨방 재료. 회차 사이엔 actions 캐시로 이어받음
-    raw = json.loads(raw_p.read_text(encoding="utf-8")) if raw_p.exists() else {}
+    raw = load_json(raw_p)
     raw_seen, shown_c = set(), {}
     TAG = ADJ_TAG
 

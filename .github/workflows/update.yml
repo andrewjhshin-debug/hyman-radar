@@ -3,7 +3,7 @@ name: update
 # 끝나면 다음 회차를 스스로 실행. 아래 cron 은 사슬이 끊겼을 때 다시 살리는 백업.
 on:
   schedule:
-    - cron: "41 */2 * * *"
+    - cron: "11,26,41,56 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

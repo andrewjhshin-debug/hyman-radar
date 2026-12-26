@@ -37,11 +37,13 @@ for m in re.finditer(r'<div class="mk" data-k="([^"]+)" data-s="([^"]+)"[^>]*?da
     a = dict(re.findall(r'data-(\w+)="([^"]*)"', attrs)); na = dict(re.findall(r'data-(\w+)="([^"]*)"', nattrs))
     t = lambda cls: re.sub("<.*?>", "", (re.search(r'<text class="%s"[^>]*>(.*?)</text>' % cls, svg, re.S) or [None, ""])[1])
     items.append(dict(k=name, sym=sym, macro=name in MACRO, stage=STAGES[st], st=st, ap=float(a["ap"]) if "ap" in a else None,
-                      gp=float(a.get("gp", 0)), az="az" in a, ad=a.get("ad"), np=re.sub("<.*?>", "", (re.search(r'<tspan class="np-v">(.*?)</tspan>', svg) or [None, ""])[1]) or t("mk-np"),
+                      gp=float(a.get("gp", 0)), az="data-az" in attrs, ad=a.get("ad"), np=re.sub("<.*?>", "", (re.search(r'<tspan class="np-v">(.*?)</tspan>', svg) or [None, ""])[1]) or t("mk-np"),
                       zz=t("mk-zp mk-zz"), pk=t("mk-zp mk-pk"), rng="\n".join(html.unescape(na.get("chg", "")).split("\n")[:2]) if "좌절 범위" in html.unescape(na.get("chg", "")) else "",
                       fit=int(na.get("r", 0)), why=html.unescape(na.get("why", "")),
                       svg=fit_np(re.sub(r'<g class="mk-t hz-lb">.*?</g>', "", svg, flags=re.S))))
 print(len(items), "개")
+if len(items) < 20 or not any(i["k"] == "코스피" for i in items):  # 시세 서버가 막혀 비었을 때 빈 앱을 올리지 않음(직전 화면 유지)
+    sys.exit("종목이 모자라 화면을 바꾸지 않음")
 
 
 def weekly(sym):
@@ -60,9 +62,9 @@ def years(sym):  # 년봉: 월봉 전체를 해마다 묶음
         rows = w.get_json(f"https://api.upbit.com/v1/candles/months?market={sym[6:]}&count=200")[::-1]
         m = [(r["candle_date_time_kst"][:4], r["opening_price"], r["high_price"], r["low_price"], r["trade_price"]) for r in rows]
     else:
-        q = w.get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(sym)}?interval=1mo&range=max")["chart"]["result"][0]
+        q = w.get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(sym)}?interval=1mo&period1=0&period2=9999999999")["chart"]["result"][0]
         o = q["indicators"]["quote"][0]
-        m = [(datetime.fromtimestamp(t).strftime("%Y"), a, b, c, d) for t, a, b, c, d in zip(q["timestamp"], o["open"], o["high"], o["low"], o["close"]) if None not in (a, b, c, d)]
+        m = [(datetime.fromtimestamp(t + q["meta"].get("gmtoffset", 0), timezone.utc).strftime("%Y"), a, b, c, d) for t, a, b, c, d in zip(q["timestamp"], o["open"], o["high"], o["low"], o["close"]) if None not in (a, b, c, d)]
     out = {}
     for y, a, b, c, d in m:
         if y not in out:
@@ -102,7 +104,7 @@ with ThreadPoolExecutor(8) as ex:
             it.update(cl=[], w1=0, y1=0)
 for it in items:
     it["pkv"], it["npv"] = num(it["pk"]), num(it["np"])
-    it["dd"] = (datetime(int(it["ad"][:4]), int(it["ad"][5:7]), int(it["ad"][8:10] or 15), tzinfo=KST) - datetime.now(KST)).days if it["ad"] else 0
+    it["dd"] = (datetime(int(it["ad"][:4]), int(it["ad"][5:7]), int(it["ad"][8:10] or 15)).date() - datetime.now(KST).date()).days if it["ad"] else 0
     it["col"], it["grp"] = col(it["stage"]), grp(it["stage"])
 
 W_, H_, P_ = 340, 170, 14

@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>하이먼 레이더</title>
 <meta name="description" content="버블이 어디쯤인지, 하이먼 민스키 단계로 한눈에. 코스피·나스닥·대형주의 단계와 조정 추정치.">
 <meta name="theme-color" content="#0b0e14"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="하이먼 레이더"><meta property="og:description" content="버블이 어디쯤인지, 하이먼 민스키 단계로 한눈에"><meta property="og:image" content="icon.png">
+<meta property="og:title" content="하이먼 레이더"><meta property="og:description" content="버블이 어디쯤인지, 하이먼 민스키 단계로 한눈에"><meta property="og:image" content="https://andrewjhshin-debug.github.io/hyman-radar/icon.png"><meta property="og:url" content="https://andrewjhshin-debug.github.io/hyman-radar/"><meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 레이아웃: 아래 탭(차트·바·하) + 위 고정 머리줄. 차트·하는 2칸 격자(한 화면에 여러 개), 바는 한 줄씩. 꾹 눌러 순서 바꾸기 */
@@ -82,7 +83,7 @@ nav button{flex:1;background:none;border:0;color:#6a7391;font-weight:700;font-si
 .login .logo{width:64px;height:64px;border-radius:18px;font-size:30px}.login h1{margin:4px 0 0;font-size:28px;font-weight:800;letter-spacing:-.03em}.login p{margin:0 0 6px;color:var(--sub);max-width:28ch}
 .login .msvg{max-width:320px;margin:0 0 8px}
 .lb{width:100%;max-width:340px;padding:14px;border-radius:12px;border:0;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.lb.k{background:var(--kakao);color:var(--kakao-fg)}.lb.a{background:#000;color:#fff;border:1px solid #333}.lb.a path{fill:#fff}.lb.gg{background:#fff;color:#1f1f1f}.lb.g{background:none;color:var(--sub);border:1px solid var(--line)}.lb svg{width:20px;height:20px}
+.lb.k{background:var(--kakao);color:var(--kakao-fg)}.lb.a{background:#000;color:#fff;border:1px solid #333}.lb.a path{fill:#fff}.lb.gg{background:#fff;color:#1f1f1f}.lb.g{background:none;color:var(--sub);border:1px solid var(--line)}.lb svg{width:20px;height:20px}.soon{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:0 7px;opacity:.65}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#232c44;color:var(--fg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:40;width:max-content;max-width:calc(100vw - 16px);text-align:center}
 @media (prefers-reduced-motion:reduce){.tg::after{transition:none}.card.drag{transform:none}}
 .legal-sheet{z-index:35}.riskbar{display:block;width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin:0 0 10px;background:var(--card);color:var(--sub);font:inherit;font-size:12px;text-align:left;cursor:pointer}.riskbar span{float:right;color:var(--brand)}.legal-links{font-size:12px;line-height:2;margin-top:14px}.legal-date{font-size:12px!important;color:var(--sub)!important}.sheet a{color:var(--acc);overflow-wrap:anywhere}
@@ -132,11 +133,11 @@ nav button{flex:1;background:none;border:0;color:#6a7391;font-weight:700;font-si
 <nav><button data-go="chart"><svg viewBox="0 0 24 24"><path d="M5 19V10M11 19V5M17 19v-7M3 19h18"/></svg>차트</button><button data-go="bar"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h7"/></svg>바<em id="tab-avg"></em></button><button data-go="ha"><svg viewBox="0 0 24 24"><path d="M2 19c5 0 7-2 9-12 1-4 2-4 3 1s3 10 8 11"/></svg>하</button><button data-go="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 정보</button></nav>
 <div class="login" id="login" hidden>
 <div class="lgw"><div class="brand"><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 21C9 20 11 17 13 6c1-4 2-4 3 2s3 11 7 12" stroke="#eef1fb" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="18.6" cy="16" r="3.2" fill="#f5a524"/></svg>하이먼 레이더</div><h1>이 종목, 지금<br>버블 어디쯤일까요</h1><p class="lead">지금 위치와 조정 구간을 한눈에.</p><div id="loginArt"></div>
-<button class="lb k" data-login="카카오"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
 <button class="lb gg" data-login="google"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Google로 시작하기</button>
-<button class="lb a" data-login="Apple"><svg viewBox="0 0 24 24"><path fill="#000" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Apple로 계속하기</button>
+<button class="lb k" data-login="카카오"><svg viewBox="0 0 24 24"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기 <small class="soon">곧</small></button>
+<button class="lb a" data-login="Apple"><svg viewBox="0 0 24 24"><path fill="#000" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Apple로 계속하기 <small class="soon">곧</small></button>
 <button class="lb g" data-login="">먼저 둘러볼게요</button>
-<p class="fine">출시 기념 1월 31일까지 전부 무료</p><p class="legal-links"><button class="lk" data-legal="notice">투자 유의사항</button> · <button class="lk" data-legal="terms">이용약관</button> · <button class="lk" data-legal="privacy">개인정보처리방침</button> · <button class="lk" data-legal="data">데이터 안내</button></p></div></div>
+<p class="fine" id="lfree">출시 기념 1월 31일까지 전부 무료</p><p class="legal-links"><button class="lk" data-legal="notice">투자 유의사항</button> · <button class="lk" data-legal="terms">이용약관</button> · <button class="lk" data-legal="privacy">개인정보처리방침</button> · <button class="lk" data-legal="data">데이터 안내</button></p></div></div>
 <script>
 const D=__DATA__;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -185,6 +186,7 @@ function heroDots(ks){const seen={};return ks.map((k,n)=>{const i=by[k],p=D.mode
   if(c>3)return '';
   return '<circle cx="'+p[0]+'" cy="'+(p[1]-(c-1)*19)+'" r="8" fill="'+i.col+'" stroke="#0b0e14" stroke-width="2"/><text x="'+p[0]+'" y="'+(p[1]-(c-1)*19+3.6)+'" class="hn" text-anchor="middle">'+(n+1)+'</text>';}).join('')+Object.entries(seen).filter(([,c])=>c>3).map(([st,c])=>{const p=D.model.pos[st];return '<text x="'+p[0]+'" y="'+(p[1]-50)+'" class="hs" text-anchor="middle">+'+(c-3)+'</text>';}).join('');}
 const add=(t,label)=>'<button class="add" data-pick="'+t+'">＋ '+label+'</button><p class="hint">꾹 눌러서 끌면 순서가 바뀌어요</p>';
+const ddTxt=i=>i.dd<=1&&i.gp<-.05?'다시 계산 중':'D-'+i.dd;  // 추정일은 됐는데 가격은 아직 멀 때(엔진이 하루씩 미룸)
 const tgts=()=>ls('tgts')||{};
 function tgtOf(i){const t=tgts()[i.k];return t>0?t:(i.az?0:i.ap||0);}
 function barCardOld(k){const i=by[k],t=tgtOf(i),c=i.cl.slice(-26),hi=c.length?Math.max(...c,i.npv):i.npv;
@@ -228,7 +230,7 @@ function paint(){
     Object.entries(D.groups).filter(([g])=>cnt[g]).map(([g,c])=>'<b style="color:'+c+'">'+g+' '+cnt[g]+'</b>').join(' · ')+'</span></summary>'+model(heroDots(H))+
     '<div class="lg">'+H.map((k,n)=>'<span><i style="background:'+by[k].col+'">'+(n+1)+'</i>'+esc(k)+' <em>'+by[k].stage+'</em></span>').join('')+'</div></details>'+
     '<div class="grid" data-list="ha">'+H.map(k=>{const i=by[k];return '<article class="card" data-k="'+esc(k)+'"><header><h3>'+esc(k)+'</h3>'+chip(i)+'</header><div class="cell">'+i.svg+'</div>'+
-      '<p class="meta">'+(i.dd>0?'<span class="ddl">추정 시점 D-'+i.dd+'</span>':'')+(i.ap?'<span class="r">'+(i.az?'바닥 대비':'조정 추정치까지')+' <b>'+pct(i.gp)+'</b></span>':'')+'</p></article>';}).join('')+'</div>'+add('ha','종목 추가');
+      '<p class="meta">'+(i.dd>0?'<span class="ddl">추정 시점 '+ddTxt(i)+'</span>':'')+(i.ap?'<span class="r">'+(i.az?'바닥 대비':'조정 추정치까지')+' <b>'+pct(i.gp)+'</b></span>':'')+'</p></article>';}).join('')+'</div>'+add('ha','종목 추가');
     $('.hero').addEventListener('toggle',e=>{if(e.target.open!==(ls('heroOpen')!==false))ls('heroOpen',e.target.open);});}  // 그릴 때마다 저장되지 않게: 바뀐 때만
   if(vis('chart'))$('[data-tab=chart]').innerHTML='<div class="grid one" data-list="chart">'+list('chart').map(tile).join('')+'</div>'+add('chart','차트 추가');
   const B=list('bar');if(vis('bar'))$('[data-tab=bar]').innerHTML=BAREXP+'<div class="grid one" data-list="bar">'+B.map(barCard).join('')+'</div>'+add('bar','바 추가');
@@ -242,7 +244,7 @@ function sheet(html){const d=document.createElement('div');d.className='sheet';d
   document.body.appendChild(d);if(!history.state?.s)history.pushState({s:1},'');return d;}
 addEventListener('popstate',()=>{const a=document.querySelectorAll('.sheet');if(!a.length)return;a[a.length-1].remove();if(a.length>1)history.pushState({s:1},'');});
 function picker(t){const names0={ha:'하',chart:'차트',bar:'바'};
-  {const d=sheet('<h2>'+names0[t]+'에 추가</h2><p style="margin:0 0 8px;font-size:13px">코스피 1개는 가입만 하면 무료예요. 더할 때마다 1개당 월 990원, 무제한은 월 7,900원이에요. <span class="badge">2027년 1월 31일까지 무료</span></p><input class="srch" id="pq" placeholder="이름 검색" autocomplete="off"><div id="pl"></div>');
+  {const d=sheet('<h2>'+names0[t]+'에 추가</h2><p style="margin:0 0 8px;font-size:13px">코스피 1개는 가입만 하면 무료예요. 더할 때마다 1개당 월 990원, 무제한은 월 7,900원이에요. <span class="badge">'+PROMO+'까지 무료</span></p><input class="srch" id="pq" placeholder="이름 검색" autocomplete="off"><div id="pl"></div>');
     const draw=q=>{const cur=list(t);d.querySelector('#pl').innerHTML=D.items.filter(i=>!q||i.k.toLowerCase().includes(q)).map(i=>{const has=cur.includes(i.k);return '<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer" data-addk="'+esc(i.k)+'"'+(has?' disabled':'')+'><span>'+esc(i.k)+' <small>'+i.stage+'</small></span><b style="color:'+(has?'var(--dim)':'var(--acc)')+'">'+(has?'있음':'＋')+'</b></button>';}).join('')||'<p class="empty">아직 없는 종목이에요</p>';};
     draw('');d.querySelector('#pq').oninput=e=>draw(e.target.value.trim().toLowerCase());
     d.addEventListener('click',e=>{const b=e.target.closest('[data-addk]');if(!b||b.disabled)return;ls('list_'+t,[...list(t),b.dataset.addk,...gone(t)]);paint();d.remove();toast(b.dataset.addk+' 추가');});return;}
@@ -256,7 +258,7 @@ let cur=new Set(list(t)),f='all',q='';const names={ha:'하',chart:'차트',bar:'
 function detail(k){const i=by[k],seq=D.stages.map((s,j)=>j===i.st?'<u style="--c:'+i.col+'">'+s+'</u>':s).join(' → ');
   sheet('<h2>'+esc(k)+' '+chip(i)+'</h2><p class="why">모델 추정 · 가격·시점 보장 없음 · <button class="lk" data-legal="notice">유의사항</button></p><div class="cell">'+i.svg+'</div><p class="seq">'+seq+'</p>'+
     '<div class="row"><span>새 논리 고점</span><b>'+(i.pk||'-')+'</b></div><div class="row"><span>'+(i.az?'지난 바닥':'조정 추정치')+'</span><b>'+(i.zz||'-')+'</b></div>'+
-    (i.dd>0?'<div class="row"><span>추정 시점</span><b>D-'+i.dd+'</b></div>':'')+(i.ap?'<div class="row"><span>곡선 일치율 <small>(과거 유사도 · 적중률 아님)</small></span><b>'+i.fit+'%</b></div>':'')+
+    (i.dd>0?'<div class="row"><span>추정 시점</span><b>'+ddTxt(i)+'</b></div>':'')+(i.ap?'<div class="row"><span>곡선 일치율 <small>(과거 유사도 · 적중률 아님)</small></span><b>'+i.fit+'%</b></div>':'')+
     '<h4>근거 <span class="badge">무료</span></h4><div class="why">'+(esc(i.why)||(i.ap?'과거 사례 자료가 부족해 단계표로 추정했어요.':'상장한 지 얼마 안 돼 아직 추정하지 않아요.'))+'</div>'+
     (i.rng?'<div class="why" style="white-space:pre-line;margin-top:8px">'+esc(i.rng)+'</div>':'')+(i.rng?'<p style="font-size:12px;color:var(--dim)">조정 추정치는 지금과 닮은 과거 하락 사례들이 그 시점부터 더 빠진 폭을 모아, 가운데 절반을 평균한 값이에요. 범위를 같이 보세요. 맞는다는 보장은 없어요. 단계는 최근 주가를 곡선에 맞춘 위치라, 따로 계산한 추정치와 다르게 보일 수 있어요.</p>':'')+
     '<button class="lb g" style="max-width:none;margin-top:10px" data-del="'+esc(k)+'" data-close>지금 탭에서 빼기</button>');}
@@ -313,7 +315,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-login]');i
   const p=e.target.closest('[data-pick]');if(p)return picker(p.dataset.pick);
   const c=e.target.closest('.grid .card');if(c&&Date.now()-justDragged>400&&!e.target.closest('input'))return detail(c.dataset.k);});
 
-const PROMO='2027년 1월 31일',PLANS=[['free','무료','0원','',['탭마다 코스피 1개']],['each','종목 추가','990원','/ 종목·월',['원하는 종목만']],['all','무제한','7,900원','/ 월',['전 종목 '+D.items.length+'개','알림 포함']]];
+const OVER=Date.now()>=Date.parse('2027-02-01T00:00:00+09:00'),PROMO=OVER?'결제가 열리기 전':'2027년 1월 31일',PLANS=[['free','무료','0원','',['탭마다 코스피 1개']],['each','종목 추가','990원','/ 종목·월',['원하는 종목만']],['all','무제한','7,900원','/ 월',['전 종목 '+D.items.length+'개','알림 포함']]];
 const REFUND='<ul><li>7일 안, 안 썼으면 전액 환불</li><li>그 뒤 해지는 남은 기간만큼 환불</li><li>해지해도 결제한 기간까지 이용</li><li>환불은 영업일 3일 안</li></ul>';
 LEGAL_TXT.refund='<h2>환불·해지 규정</h2>'+REFUND+'<p style="font-size:12px;color:var(--dim)">전자상거래법 청약철회(7일)와 계속거래 중도 해지 기준을 따릅니다. 결제 기능은 아직 열리지 않았어요.</p>';
 function plans(){let sel='all';const d=sheet('<h2>요금제</h2><p class="promo">'+PROMO+'까지 전부 무료</p><div id="pls"></div><button class="cta" id="pgo"></button><p class="hint">언제든 해지 · <button class="lk" data-legal="refund">환불 규정</button></p>');
@@ -333,7 +335,7 @@ function subManage(){sheet('<h2>구독 관리</h2><div class="box"><div class="r
 function payHistory(){sheet('<h2>결제 내역</h2><p class="empty">결제 내역이 없어요</p>');}
 const FAQ=[['조정 추정치는 어떻게 계산하나요?','지금과 닮은 과거 하락 사례들의 추가 하락 폭(가운데 절반 평균)이에요. 코스피처럼 직접 정한 값도 있고, 근거에 적어 둬요. 보장은 없어요.'],['시세는 얼마나 늦게 반영되나요?','1~2분마다 새로 받아요. 다만 한국 지수·주식은 약 20분, 금은 약 30분 늦은 값이에요. 비트코인은 거의 바로예요.'],['다른 기기에서도 같은 설정을 볼 수 있나요?','네. Google로 로그인하면 기기끼리 맞춰져요.'],['해지하면 바로 못 쓰나요?','아니요. 결제한 기간까지 써요.'],['투자 추천 서비스인가요?','아니요. 참고용 정보예요.']];
 function support(){sheet('<h2>고객센터</h2><p class="sh" style="margin-top:4px">자주 묻는 질문</p>'+FAQ.map(([q,a])=>'<details class="faq"><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+
-  '<p class="sh">직접 문의</p><div class="box"><div class="row"><span>1:1 문의</span><b style="color:var(--sub);font-weight:500">곧 열려요</b></div></div><p class="hint">평일 10~18시</p>');}
+  '<p class="sh">직접 문의</p><div class="box"><a class="row" style="color:var(--fg);text-decoration:none" href="https://github.com/andrewjhshin-debug/hyman-radar/issues" target="_blank" rel="noopener noreferrer"><span>문의 게시판</span><em></em></a><div class="row"><span>1:1 문의</span><b style="color:var(--sub);font-weight:500">곧 열려요</b></div></div><p class="hint">게시판은 공개예요. 개인정보는 적지 마세요</p>');}
 function paintMe(){const al=Object.values(ls('alerts')||{}).filter(Boolean).length;
   $('[data-tab=me]').innerHTML=(ME?'<div class="me-h"><div class="av">'+esc((ME.displayName||ME.email||'회')[0])+'</div><div><b>'+esc(ME.displayName||'회원')+'</b><small>'+esc(ME.email||'')+' · 기기 간 동기화 켜짐</small></div><button class="lb g" data-act="logout">로그아웃</button></div>'
     :'<div class="me-h"><div class="av">'+MARKSM+'</div><div><b>둘러보는 중</b><small>이 기기에 저장 중</small></div><button class="lb" data-act="login">로그인</button></div>')+
@@ -347,7 +349,7 @@ const ACT={plans,sub:subManage,pay:payHistory,support,info:()=>info(),alerts:()=
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){e.stopPropagation();a.closest('.sheet')?.remove();ACT[a.dataset.act]();}},true);
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go);};
 $('#bell').onclick=alerts;$('#info').onclick=info;
-$('#built').textContent='기준 '+D.built+'.';$('#loginArt').innerHTML=model(heroDots(D.defaults.ha));
+if(OVER)$('#lfree').textContent=PROMO+'까지 전부 무료';$('#built').textContent='기준 '+D.built+'.';$('#loginArt').innerHTML=model(heroDots(D.defaults.ha));
 go(ls('tab')||'chart');
 // 실시간: 이 서비스의 1분 시세 파일(hyman-radar live 브랜치) + 비트코인은 업비트 직접. 받으면 "실시간 HH:MM 갱신"
 const RAW='https://raw.githubusercontent.com/andrewjhshin-debug/hyman-radar/live/m/',pad=n=>String(n).padStart(2,'0');
